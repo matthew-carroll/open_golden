@@ -383,7 +383,7 @@ def write(
             continue
         if chunk.is_iend:
             parts.append(encoded_chunk)
-        parts.append(data[chunk.raw_start:chunk.raw_end])
+        parts.append(data[chunk.raw_start : chunk.raw_end])
     return b"".join(parts)
 
 
@@ -398,7 +398,7 @@ def strip(png_bytes: bytes | bytearray | memoryview) -> bytes:
     for chunk in scanned.chunks:
         if chunk.is_open_golden:
             continue
-        parts.append(data[chunk.raw_start:chunk.raw_end])
+        parts.append(data[chunk.raw_start : chunk.raw_end])
     return b"".join(parts)
 
 

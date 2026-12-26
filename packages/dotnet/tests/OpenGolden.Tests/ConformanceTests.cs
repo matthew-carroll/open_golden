@@ -1,7 +1,6 @@
 using System.Buffers.Binary;
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using Xunit;
 using OpenGoldenApi = OpenGolden.OpenGolden;
 
@@ -62,18 +61,18 @@ public sealed class ConformanceTests
         Assert.NotNull(document);
 
         using JsonDocument expectedJsonDoc = JsonDocument.Parse(testCase.ExpectedJson);
-        JsonNode? expectedNode = JsonNode.Parse(testCase.ExpectedJson);
+        using JsonDocument actualJsonDoc = JsonDocument.Parse(document.ToJsonString());
 
         if (testCase.HasUnknownFields)
         {
-            Assert.True(JsonIsSubset(expectedNode, document.ToJsonObject()));
+            Assert.True(JsonElementIsSubset(expectedJsonDoc.RootElement, actualJsonDoc.RootElement));
         }
         else
         {
             OpenGoldenDocument expectedDoc = OpenGoldenDocument.FromJsonElement(expectedJsonDoc.RootElement);
             Assert.Equal(expectedDoc, document);
             Assert.Equal(expectedDoc.GetHashCode(), document.GetHashCode());
-            Assert.True(JsonNode.DeepEquals(expectedNode, document.ToJsonObject()));
+            Assert.True(JsonElementsEqual(expectedJsonDoc.RootElement, actualJsonDoc.RootElement));
         }
 
         byte[] stripped = OpenGoldenApi.Strip(bytes);
@@ -273,36 +272,46 @@ public sealed class ConformanceTests
         return string.Equals(keyword, OpenGoldenApi.ChunkKeyword, StringComparison.Ordinal);
     }
 
-    private static bool JsonIsSubset(JsonNode? expected, JsonNode? actual)
+    private static bool JsonElementsEqual(JsonElement expected, JsonElement actual)
     {
-        if (expected is JsonObject expectedObj && actual is JsonObject actualObj)
+        if (expected.ValueKind != actual.ValueKind)
         {
-            foreach (KeyValuePair<string, JsonNode?> kvp in expectedObj)
-            {
-                if (!actualObj.TryGetPropertyValue(kvp.Key, out JsonNode? actualValue))
-                {
-                    return false;
-                }
+            return false;
+        }
 
-                if (!JsonIsSubset(kvp.Value, actualValue))
+        if (expected.ValueKind == JsonValueKind.Object)
+        {
+            int expectedCount = 0;
+            foreach (JsonProperty prop in expected.EnumerateObject())
+            {
+                expectedCount++;
+                if (!actual.TryGetProperty(prop.Name, out JsonElement actualValue) ||
+                    !JsonElementsEqual(prop.Value, actualValue))
                 {
                     return false;
                 }
             }
 
-            return true;
+            int actualCount = 0;
+            foreach (JsonProperty _ in actual.EnumerateObject())
+            {
+                actualCount++;
+            }
+
+            return expectedCount == actualCount;
         }
 
-        if (expected is JsonArray expectedArr && actual is JsonArray actualArr)
+        if (expected.ValueKind == JsonValueKind.Array)
         {
-            if (expectedArr.Count != actualArr.Count)
+            int count = expected.GetArrayLength();
+            if (count != actual.GetArrayLength())
             {
                 return false;
             }
 
-            for (int i = 0; i < expectedArr.Count; i++)
+            for (int i = 0; i < count; i++)
             {
-                if (!JsonIsSubset(expectedArr[i], actualArr[i]))
+                if (!JsonElementsEqual(expected[i], actual[i]))
                 {
                     return false;
                 }
@@ -311,7 +320,65 @@ public sealed class ConformanceTests
             return true;
         }
 
-        return JsonNode.DeepEquals(expected, actual);
+        if (expected.ValueKind == JsonValueKind.String)
+        {
+            return string.Equals(expected.GetString(), actual.GetString(), StringComparison.Ordinal);
+        }
+
+        if (expected.ValueKind == JsonValueKind.Number)
+        {
+            if (expected.TryGetInt64(out long expectedInt) && actual.TryGetInt64(out long actualInt))
+            {
+                return expectedInt == actualInt;
+            }
+
+            return expected.GetDouble().Equals(actual.GetDouble());
+        }
+
+        return expected.ValueKind is JsonValueKind.True or JsonValueKind.False or JsonValueKind.Null;
+    }
+
+    private static bool JsonElementIsSubset(JsonElement expected, JsonElement actual)
+    {
+        if (expected.ValueKind != actual.ValueKind)
+        {
+            return false;
+        }
+
+        if (expected.ValueKind == JsonValueKind.Object)
+        {
+            foreach (JsonProperty prop in expected.EnumerateObject())
+            {
+                if (!actual.TryGetProperty(prop.Name, out JsonElement actualValue) ||
+                    !JsonElementIsSubset(prop.Value, actualValue))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        if (expected.ValueKind == JsonValueKind.Array)
+        {
+            int count = expected.GetArrayLength();
+            if (count != actual.GetArrayLength())
+            {
+                return false;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                if (!JsonElementIsSubset(expected[i], actual[i]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return JsonElementsEqual(expected, actual);
     }
 
     private sealed record RawChunk(string Type, byte[] Data);

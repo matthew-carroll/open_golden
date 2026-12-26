@@ -55,8 +55,7 @@ class SceneType(str, Enum):
             if member.value == value:
                 return member
         raise ValidationError(
-            f'Invalid sceneType "{value}". '
-            "Expected one of: golden, candidate, failure."
+            f'Invalid sceneType "{value}". Expected one of: golden, candidate, failure.'
         )
 
 
