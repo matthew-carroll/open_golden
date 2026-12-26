@@ -8,11 +8,11 @@
   "homepage": "https://opengolden.org",
   "repository": {
     "type": "git",
-    "url": "https://github.com/opengolden/open_golden.git",
+    "url": "https://github.com/matthew-carroll/open_golden.git",
     "directory": "packages/typescript"
   },
   "bugs": {
-    "url": "https://github.com/opengolden/open_golden/issues"
+    "url": "https://github.com/matthew-carroll/open_golden/issues"
   },
   "keywords": [
     "opengolden",

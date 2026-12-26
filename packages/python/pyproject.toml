@@ -29,8 +29,8 @@ dependencies = []
 
 [project.urls]
 Homepage = "https://opengolden.org"
-Repository = "https://github.com/opengolden/open_golden"
-Issues = "https://github.com/opengolden/open_golden/issues"
+Repository = "https://github.com/matthew-carroll/open_golden"
+Issues = "https://github.com/matthew-carroll/open_golden/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/open_golden"]

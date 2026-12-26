@@ -14,7 +14,7 @@
     <Description>Pure-C#, zero-dependency implementation of the OpenGolden v0.1.0 PNG metadata protocol for golden and snapshot testing.</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <PackageProjectUrl>https://opengolden.org</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/opengolden/open_golden</RepositoryUrl>
+    <RepositoryUrl>https://github.com/matthew-carroll/open_golden</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>golden;testing;png;metadata;snapshot</PackageTags>
