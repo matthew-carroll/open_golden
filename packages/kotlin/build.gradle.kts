@@ -73,9 +73,9 @@ mavenPublishing {
         }
 
         scm {
-            url.set("https://github.com/opengolden/open_golden")
-            connection.set("scm:git:git://github.com/opengolden/open_golden.git")
-            developerConnection.set("scm:git:ssh://git@github.com/opengolden/open_golden.git")
+            url.set("https://github.com/matthew-carroll/open_golden")
+            connection.set("scm:git:git://github.com/matthew-carroll/open_golden.git")
+            developerConnection.set("scm:git:ssh://git@github.com/matthew-carroll/open_golden.git")
         }
     }
 }

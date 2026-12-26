@@ -5,8 +5,8 @@ description: >-
   zero runtime dependencies.
 version: 0.1.0
 homepage: https://opengolden.org
-repository: https://github.com/opengolden/open_golden
-issue_tracker: https://github.com/opengolden/open_golden/issues
+repository: https://github.com/matthew-carroll/open_golden/tree/main/packages/dart
+issue_tracker: https://github.com/matthew-carroll/open_golden/issues
 topics:
   - golden
   - testing
