@@ -1,0 +1,22 @@
+name: open_golden
+description: >-
+  Cross-platform PNG metadata protocol for golden and snapshot testing.
+  Losslessly reads, writes, strips, and validates OpenGolden iTXt chunks with
+  zero runtime dependencies.
+version: 0.1.0
+homepage: https://opengolden.org
+repository: https://github.com/opengolden/open_golden
+issue_tracker: https://github.com/opengolden/open_golden/issues
+topics:
+  - golden
+  - testing
+  - png
+  - metadata
+  - snapshot
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0

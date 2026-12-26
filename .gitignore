@@ -1,0 +1,55 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.iml
+
+# Dart
+.dart_tool/
+.packages
+build/
+pubspec.lock
+
+# Kotlin / Gradle
+.gradle/
+**/build/
+local.properties
+
+# Swift / SPM
+.build/
+.swiftpm/
+*.xcodeproj/
+*.xcworkspace/
+Package.resolved
+
+# Rust / Cargo
+target/
+Cargo.lock
+
+# TypeScript / Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+TestResults/

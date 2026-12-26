@@ -1,0 +1,54 @@
+{
+  "name": "open-golden",
+  "version": "0.1.0",
+  "description": "Cross-platform PNG metadata protocol for golden and snapshot testing. Losslessly reads, writes, strips, and validates OpenGolden iTXt chunks with zero runtime dependencies.",
+  "type": "module",
+  "license": "MIT OR Apache-2.0",
+  "sideEffects": false,
+  "homepage": "https://opengolden.org",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/opengolden/open_golden.git",
+    "directory": "packages/typescript"
+  },
+  "bugs": {
+    "url": "https://github.com/opengolden/open_golden/issues"
+  },
+  "keywords": [
+    "opengolden",
+    "golden",
+    "snapshot",
+    "testing",
+    "png",
+    "metadata",
+    "itxt",
+    "visual-regression"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "clean": "node -e \"import('node:fs').then(fs => { fs.rmSync('dist', { recursive: true, force: true }); fs.rmSync('dist-test', { recursive: true, force: true }); })\"",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "npm run build && tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.8.2"
+  }
+}

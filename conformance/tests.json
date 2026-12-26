@@ -1,0 +1,575 @@
+{
+  "specVersion": "0.1.0",
+  "plain": [
+    {
+      "id": "minimal_1x1",
+      "file": "fixtures/plain/minimal_1x1.png",
+      "description": "Minimal 1x1 grayscale PNG with no OpenGolden metadata.",
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "with_other_chunks",
+      "file": "fixtures/plain/with_other_chunks.png",
+      "description": "100x80 PNG containing sRGB, pHYs, Latin-1 tEXt, zTXt, and non-opengolden iTXt chunks (including wrong-case 'OpenGolden').",
+      "width": 100,
+      "height": 80
+    }
+  ],
+  "valid": [
+    {
+      "id": "minimal_golden",
+      "file": "fixtures/valid/minimal_golden.png",
+      "description": "Minimal uncompressed single-shot golden.",
+      "width": 10,
+      "height": 10,
+      "compressed": false,
+      "expected": {
+        "schemaVersion": "0.1.0",
+        "sceneType": "golden"
+      }
+    },
+    {
+      "id": "single_candidate_compressed",
+      "file": "fixtures/valid/single_candidate_compressed.png",
+      "description": "Zlib-compressed single-shot candidate with generator, testCase, environment, and createdAt.",
+      "width": 32,
+      "height": 32,
+      "compressed": true,
+      "expected": {
+        "schemaVersion": "0.1.0",
+        "sceneType": "candidate",
+        "name": "Primary Checkout Button",
+        "description": "Default state of primary CTA button",
+        "createdAt": "2026-01-15T12:00:00Z",
+        "generator": {
+          "name": "playwright",
+          "version": "1.52.0",
+          "framework": "web",
+          "frameworkVersion": "chromium-134"
+        },
+        "testCase": {
+          "file": "tests/checkout/button.spec.ts",
+          "suite": "CheckoutButton",
+          "name": "renders primary CTA"
+        },
+        "environment": {
+          "hostOs": "linux",
+          "simulatedPlatform": "web",
+          "device": "Desktop 1440p",
+          "devicePixelRatio": 2.0,
+          "colorScheme": "light",
+          "locale": "en-US",
+          "textDirection": "ltr",
+          "textScaleFactor": 1.0
+        }
+      }
+    },
+    {
+      "id": "gallery_golden",
+      "file": "fixtures/valid/gallery_golden.png",
+      "description": "Multi-image golden gallery with per-image environment overrides, extensions, and multi-byte UTF-8 text.",
+      "width": 900,
+      "height": 1000,
+      "compressed": false,
+      "expected": {
+        "schemaVersion": "0.1.0",
+        "sceneType": "golden",
+        "name": "Login Screen States — ログイン",
+        "description": "Default and error states across light/dark themes ✨",
+        "generator": {
+          "name": "flutter_test_goldens",
+          "version": "0.2.0",
+          "framework": "flutter",
+          "frameworkVersion": "3.29.0"
+        },
+        "testCase": {
+          "file": "test/auth/login_golden_test.dart",
+          "suite": "LoginScreen",
+          "name": "renders light and dark states"
+        },
+        "environment": {
+          "hostOs": "macos",
+          "devicePixelRatio": 3.0,
+          "locale": "en-US"
+        },
+        "goldens": [
+          {
+            "id": "ios_light_default",
+            "name": "iOS Light",
+            "description": "iOS light theme default state",
+            "bounds": {
+              "x": 24,
+              "y": 24,
+              "width": 390,
+              "height": 844
+            },
+            "environment": {
+              "simulatedPlatform": "ios",
+              "device": "iPhone 16 Pro",
+              "colorScheme": "light"
+            },
+            "extensions": {
+              "com.example.ui": {
+                "variant": "default",
+                "count": 1
+              }
+            }
+          },
+          {
+            "id": "android_dark_error",
+            "name": "Android Dark Error",
+            "description": "Android dark theme invalid credentials state",
+            "bounds": {
+              "x": 438,
+              "y": 24,
+              "width": 412,
+              "height": 915
+            },
+            "environment": {
+              "simulatedPlatform": "android",
+              "device": "Pixel 9",
+              "colorScheme": "dark",
+              "textDirection": "rtl",
+              "textScaleFactor": 1.5
+            }
+          }
+        ],
+        "extensions": {
+          "dev.flutter.flutter_test_goldens": {
+            "theme": "standard",
+            "pixelSnapped": true
+          }
+        }
+      }
+    },
+    {
+      "id": "candidate_gallery_exact_bounds",
+      "file": "fixtures/valid/candidate_gallery_exact_bounds.png",
+      "description": "Compressed 2-image candidate gallery whose bounds fit flush against the 64x48 canvas edges.",
+      "width": 64,
+      "height": 48,
+      "compressed": true,
+      "expected": {
+        "schemaVersion": "0.1.0",
+        "sceneType": "candidate",
+        "name": "Tiled Candidate Pair",
+        "candidates": [
+          {
+            "id": "left",
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 32,
+              "height": 48
+            }
+          },
+          {
+            "id": "right",
+            "bounds": {
+              "x": 32,
+              "y": 0,
+              "width": 32,
+              "height": 48
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "failure_scene",
+      "file": "fixtures/valid/failure_scene.png",
+      "description": "Failure scene with passes (unpainted and painted) and a failure comparing macOS golden vs Linux candidate with diffAbsolute and diffRelative.",
+      "width": 1000,
+      "height": 1800,
+      "compressed": false,
+      "expected": {
+        "schemaVersion": "0.1.0",
+        "sceneType": "failure",
+        "name": "Login Screen States (Failure)",
+        "environment": {
+          "devicePixelRatio": 3.0,
+          "locale": "en-US"
+        },
+        "passes": [
+          {
+            "id": "android_dark_error",
+            "description": "Android dark theme invalid credentials state"
+          },
+          {
+            "id": "web_light_painted_pass",
+            "bounds": {
+              "x": 840,
+              "y": 48,
+              "width": 120,
+              "height": 200
+            }
+          }
+        ],
+        "failures": [
+          {
+            "id": "ios_light_default",
+            "name": "iOS Light",
+            "description": "iOS light theme default state",
+            "reason": "pixel_mismatch",
+            "diffPixels": 142,
+            "totalPixels": 329160,
+            "diffRatio": 0.0004314,
+            "tolerance": 0.0,
+            "expectedSize": {
+              "width": 390,
+              "height": 844
+            },
+            "actualSize": {
+              "width": 390,
+              "height": 844
+            },
+            "message": "142 pixels differed (0.04%)",
+            "golden": {
+              "bounds": {
+                "x": 24,
+                "y": 48,
+                "width": 390,
+                "height": 844
+              },
+              "environment": {
+                "hostOs": "macos",
+                "simulatedPlatform": "ios",
+                "colorScheme": "light"
+              }
+            },
+            "candidate": {
+              "bounds": {
+                "x": 418,
+                "y": 48,
+                "width": 390,
+                "height": 844
+              },
+              "environment": {
+                "hostOs": "linux",
+                "simulatedPlatform": "ios",
+                "colorScheme": "light"
+              }
+            },
+            "diffAbsolute": {
+              "bounds": {
+                "x": 24,
+                "y": 896,
+                "width": 390,
+                "height": 844
+              }
+            },
+            "diffRelative": {
+              "bounds": {
+                "x": 418,
+                "y": 896,
+                "width": 390,
+                "height": 844
+              }
+            },
+            "extensions": {
+              "io.goldeneye.triage": {
+                "suspectedCause": "font_rasterization"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "forward_compat_0_1_patch",
+      "file": "fixtures/valid/forward_compat_0_1_patch.png",
+      "description": "Forward-compatible 0.1.9 patch version with $schema and unrecognized properties on root, environment, and goldens[0].",
+      "width": 32,
+      "height": 32,
+      "compressed": false,
+      "expected": {
+        "schemaVersion": "0.1.9",
+        "sceneType": "golden",
+        "name": "Forward Compatible Scene",
+        "environment": {
+          "hostOs": "macos"
+        },
+        "goldens": [
+          {
+            "id": "main",
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 16,
+              "height": 16
+            }
+          }
+        ]
+      },
+      "hasUnknownFields": true
+    },
+    {
+      "id": "chunk_before_idat_and_lang_tag",
+      "file": "fixtures/valid/chunk_before_idat_and_lang_tag.png",
+      "description": "OpenGolden chunk placed before IDAT, pretty-printed JSON, non-empty languageTag and UTF-8 translatedKeyword, alongside non-opengolden chunks.",
+      "width": 20,
+      "height": 20,
+      "compressed": false,
+      "expected": {
+        "schemaVersion": "0.1.0",
+        "sceneType": "golden",
+        "name": "Chunk Before IDAT",
+        "description": "Pretty-printed JSON with non-empty iTXt languageTag and translatedKeyword."
+      }
+    },
+    {
+      "id": "single_golden_without_bounds",
+      "file": "fixtures/valid/single_golden_without_bounds.png",
+      "description": "Single-entry goldens array omitting bounds (defaults to full PNG canvas).",
+      "width": 24,
+      "height": 24,
+      "compressed": false,
+      "expected": {
+        "schemaVersion": "0.1.0",
+        "sceneType": "golden",
+        "goldens": [
+          {
+            "id": "full_canvas",
+            "description": "Single entry omitting bounds defaults to full canvas"
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "id": "not_a_png",
+      "file": "fixtures/invalid/not_a_png.png",
+      "expectedError": "invalid_png",
+      "description": "Input does not start with the 8-byte PNG signature."
+    },
+    {
+      "id": "truncated_chunk",
+      "file": "fixtures/invalid/truncated_chunk.png",
+      "expectedError": "invalid_png",
+      "description": "Chunk header declares more bytes than remain in the file."
+    },
+    {
+      "id": "missing_ihdr",
+      "file": "fixtures/invalid/missing_ihdr.png",
+      "expectedError": "invalid_png",
+      "description": "First chunk after PNG signature is IDAT instead of IHDR."
+    },
+    {
+      "id": "zero_dimension_ihdr",
+      "file": "fixtures/invalid/zero_dimension_ihdr.png",
+      "expectedError": "invalid_png",
+      "description": "IHDR chunk declares width == 0."
+    },
+    {
+      "id": "missing_iend",
+      "file": "fixtures/invalid/missing_iend.png",
+      "expectedError": "invalid_png",
+      "description": "Valid chunks but missing terminating IEND chunk."
+    },
+    {
+      "id": "bad_crc",
+      "file": "fixtures/invalid/bad_crc.png",
+      "expectedError": "invalid_crc",
+      "description": "OpenGolden iTXt chunk has a corrupted CRC-32."
+    },
+    {
+      "id": "bad_compression_flag",
+      "file": "fixtures/invalid/bad_compression_flag.png",
+      "expectedError": "malformed_chunk",
+      "description": "OpenGolden iTXt chunk has invalid compressionFlag == 2."
+    },
+    {
+      "id": "bad_compression_method",
+      "file": "fixtures/invalid/bad_compression_method.png",
+      "expectedError": "malformed_chunk",
+      "description": "OpenGolden iTXt chunk has non-zero compressionMethod == 1."
+    },
+    {
+      "id": "truncated_itxt_header",
+      "file": "fixtures/invalid/truncated_itxt_header.png",
+      "expectedError": "malformed_chunk",
+      "description": "OpenGolden iTXt chunk ends before languageTag and translatedKeyword null terminators."
+    },
+    {
+      "id": "corrupt_zlib",
+      "file": "fixtures/invalid/corrupt_zlib.png",
+      "expectedError": "decompression_error",
+      "description": "OpenGolden iTXt chunk has compressionFlag == 1 with corrupted zlib data."
+    },
+    {
+      "id": "duplicate_chunks",
+      "file": "fixtures/invalid/duplicate_chunks.png",
+      "expectedError": "duplicate_metadata",
+      "description": "PNG contains two 'opengolden' iTXt chunks."
+    },
+    {
+      "id": "invalid_utf8",
+      "file": "fixtures/invalid/invalid_utf8.png",
+      "expectedError": "invalid_json",
+      "description": "OpenGolden iTXt payload contains invalid UTF-8 byte sequences."
+    },
+    {
+      "id": "utf8_bom",
+      "file": "fixtures/invalid/utf8_bom.png",
+      "expectedError": "invalid_json",
+      "description": "OpenGolden iTXt payload starts with a forbidden UTF-8 BOM."
+    },
+    {
+      "id": "malformed_json",
+      "file": "fixtures/invalid/malformed_json.png",
+      "expectedError": "invalid_json",
+      "description": "OpenGolden iTXt payload is syntactically invalid JSON."
+    },
+    {
+      "id": "json_root_array",
+      "file": "fixtures/invalid/json_root_array.png",
+      "expectedError": "invalid_json",
+      "description": "OpenGolden iTXt JSON root is an array rather than an object."
+    },
+    {
+      "id": "unsupported_version_0_2_0",
+      "file": "fixtures/invalid/unsupported_version_0_2_0.png",
+      "expectedError": "unsupported_version",
+      "description": "Breaking pre-1.0 minor version 0.2.0 must be rejected by v0.1 readers."
+    },
+    {
+      "id": "unsupported_version_1_0_0",
+      "file": "fixtures/invalid/unsupported_version_1_0_0.png",
+      "expectedError": "unsupported_version",
+      "description": "Major version 1.0.0 must be rejected by v0.1 readers."
+    },
+    {
+      "id": "malformed_version_string",
+      "file": "fixtures/invalid/malformed_version_string.png",
+      "expectedError": "validation_error",
+      "description": "schemaVersion '0.1' is not valid 3-part SemVer."
+    },
+    {
+      "id": "missing_scene_type",
+      "file": "fixtures/invalid/missing_scene_type.png",
+      "expectedError": "validation_error",
+      "description": "Required root property 'sceneType' is missing."
+    },
+    {
+      "id": "invalid_scene_type",
+      "file": "fixtures/invalid/invalid_scene_type.png",
+      "expectedError": "validation_error",
+      "description": "sceneType 'snapshot' is not one of golden, candidate, failure."
+    },
+    {
+      "id": "mismatched_scene_array",
+      "file": "fixtures/invalid/mismatched_scene_array.png",
+      "expectedError": "validation_error",
+      "description": "sceneType 'golden' must not contain 'failures' array."
+    },
+    {
+      "id": "gallery_missing_bounds",
+      "file": "fixtures/invalid/gallery_missing_bounds.png",
+      "expectedError": "validation_error",
+      "description": "goldens array with >= 2 entries must specify bounds on every entry."
+    },
+    {
+      "id": "missing_golden_id",
+      "file": "fixtures/invalid/missing_golden_id.png",
+      "expectedError": "validation_error",
+      "description": "Entry in goldens array is missing required 'id'."
+    },
+    {
+      "id": "duplicate_golden_ids",
+      "file": "fixtures/invalid/duplicate_golden_ids.png",
+      "expectedError": "validation_error",
+      "description": "goldens array contains duplicate entry id 'dup'."
+    },
+    {
+      "id": "duplicate_pass_failure_ids",
+      "file": "fixtures/invalid/duplicate_pass_failure_ids.png",
+      "expectedError": "validation_error",
+      "description": "Failure scene reuses id 'shared' across both passes and failures."
+    },
+    {
+      "id": "bounds_out_of_canvas",
+      "file": "fixtures/invalid/bounds_out_of_canvas.png",
+      "expectedError": "validation_error",
+      "description": "goldens[0].bounds extends past PNG width (80 + 21 > 100)."
+    },
+    {
+      "id": "failure_subimage_out_of_canvas",
+      "file": "fixtures/invalid/failure_subimage_out_of_canvas.png",
+      "expectedError": "validation_error",
+      "description": "failures[0].candidate.bounds extends past PNG height (90 + 11 > 100)."
+    },
+    {
+      "id": "non_integer_bounds",
+      "file": "fixtures/invalid/non_integer_bounds.png",
+      "expectedError": "validation_error",
+      "description": "PixelRect coordinate x is a fractional float (1.5) instead of an integer."
+    },
+    {
+      "id": "diff_pixels_exceeds_total",
+      "file": "fixtures/invalid/diff_pixels_exceeds_total.png",
+      "expectedError": "validation_error",
+      "description": "FailureEntry has diffPixels (101) > totalPixels (100)."
+    }
+  ],
+  "roundTrip": [
+    {
+      "id": "write_uncompressed_and_strip_preserves_chunks",
+      "baseFile": "fixtures/plain/with_other_chunks.png",
+      "document": {
+        "schemaVersion": "0.1.0",
+        "sceneType": "golden",
+        "name": "Round-trip Uncompressed",
+        "goldens": [
+          {
+            "id": "a",
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 50,
+              "height": 40
+            }
+          },
+          {
+            "id": "b",
+            "bounds": {
+              "x": 50,
+              "y": 40,
+              "width": 50,
+              "height": 40
+            }
+          }
+        ]
+      },
+      "compress": false,
+      "expectStripEqualsBase": true
+    },
+    {
+      "id": "write_compressed_and_strip_preserves_chunks",
+      "baseFile": "fixtures/plain/with_other_chunks.png",
+      "document": {
+        "schemaVersion": "0.1.0",
+        "sceneType": "candidate",
+        "name": "Round-trip Compressed",
+        "environment": {
+          "hostOs": "linux",
+          "simulatedPlatform": "ios"
+        }
+      },
+      "compress": true,
+      "expectStripEqualsBase": true
+    },
+    {
+      "id": "replace_existing_metadata_without_duplicating",
+      "baseFile": "fixtures/valid/chunk_before_idat_and_lang_tag.png",
+      "document": {
+        "schemaVersion": "0.1.0",
+        "sceneType": "golden",
+        "name": "Replaced Metadata"
+      },
+      "compress": false,
+      "expectStripEqualsBase": false
+    }
+  ]
+}

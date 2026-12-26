@@ -1,0 +1,395 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  spec-and-conformance:
+    name: Spec, Schema & Conformance
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install JSON Schema validation dependencies
+        run: python -m pip install --upgrade pip "jsonschema[format]"
+
+      - name: Validate JSON syntax across spec and conformance
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          files = sorted(
+              list(Path("spec").rglob("*.json"))
+              + list(Path("conformance").rglob("*.json"))
+          )
+          assert files, "No JSON files found under spec/ or conformance/"
+          for path in files:
+              json.loads(path.read_text(encoding="utf-8"))
+              print(f"JSON OK: {path}")
+          PY
+
+      - name: Verify schema, SPEC.md examples, and conformance suite
+        run: python tools/verify_repo.py --require-jsonschema
+
+      - name: Verify lockstep package manifest versions
+        run: python tools/bump_version.py --check
+
+      - name: Verify conformance fixtures are reproducible and up to date
+        shell: bash
+        run: |
+          python tools/generate_fixtures/generate.py
+          git diff --exit-code -- conformance/
+          if [ -n "$(git status --porcelain -- conformance/)" ]; then
+            echo "Untracked or modified files detected in conformance/ after regeneration:"
+            git status --short -- conformance/
+            exit 1
+          fi
+
+  static-analysis:
+    name: Static Analysis (Tools & Workflows)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python linters and type checker
+        run: python -m pip install --upgrade pip ruff mypy
+
+      - name: Lint Python tooling (ruff)
+        run: ruff check --target-version py39 --select E,F,W,B,I,UP --ignore E501 tools/
+
+      - name: Type-check Python tooling (mypy --strict)
+        run: mypy --strict --python-version 3.12 tools/
+
+      - name: Lint GitHub Actions workflows (actionlint)
+        shell: bash
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash -o /tmp/download-actionlint.bash
+          (cd /tmp && bash /tmp/download-actionlint.bash)
+          /tmp/actionlint
+
+  detect-packages:
+    name: Detect Language Packages
+    runs-on: ubuntu-latest
+    outputs:
+      dart: ${{ steps.detect.outputs.dart }}
+      kotlin: ${{ steps.detect.outputs.kotlin }}
+      swift: ${{ steps.detect.outputs.swift }}
+      rust: ${{ steps.detect.outputs.rust }}
+      typescript: ${{ steps.detect.outputs.typescript }}
+      python: ${{ steps.detect.outputs.python }}
+      dotnet: ${{ steps.detect.outputs.dotnet }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Detect implemented language packages
+        id: detect
+        shell: bash
+        run: |
+          emit() {
+            local key="$1"
+            local val="$2"
+            echo "${key}=${val}" >> "$GITHUB_OUTPUT"
+            echo "${key}: ${val}"
+          }
+
+          if [ -f packages/dart/pubspec.yaml ]; then emit dart true; else emit dart false; fi
+          if [ -f packages/kotlin/build.gradle.kts ] || [ -f packages/kotlin/build.gradle ]; then emit kotlin true; else emit kotlin false; fi
+          if [ -f Package.swift ] || [ -f packages/swift/Package.swift ]; then emit swift true; else emit swift false; fi
+          if [ -f packages/rust/Cargo.toml ]; then emit rust true; else emit rust false; fi
+          if [ -f packages/typescript/package.json ]; then emit typescript true; else emit typescript false; fi
+          if [ -f packages/python/pyproject.toml ]; then emit python true; else emit python false; fi
+          if compgen -G "packages/dotnet/*.sln" > /dev/null || compgen -G "packages/dotnet/*.csproj" > /dev/null || compgen -G "packages/dotnet/*/*.csproj" > /dev/null; then
+            emit dotnet true
+          else
+            emit dotnet false
+          fi
+
+  dart:
+    name: Dart Package
+    needs: detect-packages
+    if: needs.detect-packages.outputs.dart == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/dart
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Dart
+        uses: dart-lang/setup-dart@v1
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Static analysis
+        run: dart analyze --fatal-infos
+
+      - name: Run tests
+        run: dart test
+
+  kotlin:
+    name: Kotlin Package
+    needs: detect-packages
+    if: needs.detect-packages.outputs.kotlin == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/kotlin
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14"
+
+      - name: Run checks and tests
+        shell: bash
+        run: |
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew check
+          else
+            gradle check
+          fi
+
+  swift:
+    name: Swift Package (${{ matrix.os }})
+    needs: detect-packages
+    if: needs.detect-packages.outputs.swift == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Swift (Linux)
+        if: runner.os == 'Linux'
+        uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.0"
+
+      - name: Build and run tests
+        shell: bash
+        run: |
+          if [ -f Package.swift ]; then
+            swift test
+          else
+            (cd packages/swift && swift test)
+          fi
+
+  rust:
+    name: Rust Package
+    needs: detect-packages
+    if: needs.detect-packages.outputs.rust == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/rust
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Static analysis (clippy)
+        run: cargo clippy --all-targets --all-features -- -D warnings
+
+      - name: Run tests
+        run: cargo test --all-targets
+
+  typescript:
+    name: TypeScript Package
+    needs: detect-packages
+    if: needs.detect-packages.outputs.typescript == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/typescript
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Lint
+        run: npm run lint --if-present
+
+      - name: Type-check
+        run: npm run typecheck --if-present
+
+      - name: Build
+        run: npm run build --if-present
+
+      - name: Run tests
+        run: npm test
+
+  python-package:
+    name: Python Package
+    needs: detect-packages
+    if: needs.detect-packages.outputs.python == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/python
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package and analysis tools
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip ruff mypy pytest
+          python -m pip install -e .
+
+      - name: Lint and format check (ruff)
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Type-check (mypy --strict)
+        run: mypy --strict src
+
+      - name: Run tests
+        run: pytest
+
+  dotnet:
+    name: .NET Package
+    needs: detect-packages
+    if: needs.detect-packages.outputs.dotnet == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/dotnet
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Check formatting
+        run: dotnet format --verify-no-changes
+
+      - name: Build (warnings as errors)
+        run: dotnet build --configuration Release --no-restore -warnaserror
+
+      - name: Run tests
+        run: dotnet test --configuration Release --no-build
+
+  ci-status:
+    name: CI Status
+    if: always()
+    needs:
+      - spec-and-conformance
+      - static-analysis
+      - detect-packages
+      - dart
+      - kotlin
+      - swift
+      - rust
+      - typescript
+      - python-package
+      - dotnet
+    runs-on: ubuntu-latest
+    env:
+      RESULT_SPEC_AND_CONFORMANCE: ${{ needs.spec-and-conformance.result }}
+      RESULT_STATIC_ANALYSIS: ${{ needs.static-analysis.result }}
+      RESULT_DETECT_PACKAGES: ${{ needs.detect-packages.result }}
+      RESULT_DART: ${{ needs.dart.result }}
+      RESULT_KOTLIN: ${{ needs.kotlin.result }}
+      RESULT_SWIFT: ${{ needs.swift.result }}
+      RESULT_RUST: ${{ needs.rust.result }}
+      RESULT_TYPESCRIPT: ${{ needs.typescript.result }}
+      RESULT_PYTHON_PACKAGE: ${{ needs.python-package.result }}
+      RESULT_DOTNET: ${{ needs.dotnet.result }}
+    steps:
+      - name: Verify all executed jobs succeeded
+        shell: bash
+        run: |
+          failed=0
+          for var in \
+            RESULT_SPEC_AND_CONFORMANCE \
+            RESULT_STATIC_ANALYSIS \
+            RESULT_DETECT_PACKAGES \
+            RESULT_DART \
+            RESULT_KOTLIN \
+            RESULT_SWIFT \
+            RESULT_RUST \
+            RESULT_TYPESCRIPT \
+            RESULT_PYTHON_PACKAGE \
+            RESULT_DOTNET; do
+            val="${!var}"
+            echo "${var}=${val}"
+            if [ "$val" != "success" ] && [ "$val" != "skipped" ]; then
+              failed=1
+            fi
+          done
+          exit "$failed"

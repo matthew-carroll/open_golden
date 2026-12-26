@@ -1,0 +1,530 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opengolden.org/schemas/v0.1/opengolden.schema.json",
+  "title": "OpenGolden Metadata v0.1",
+  "description": "JSON metadata schema embedded inside a PNG iTXt chunk with keyword \"opengolden\" as defined by the OpenGolden v0.1.0 specification.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "sceneType"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri",
+      "description": "Optional URI reference to the JSON Schema document."
+    },
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^0\\.1\\.(0|[1-9][0-9]*)$",
+      "description": "OpenGolden schema version in 3-part SemVer (MAJOR.MINOR.PATCH) format. Pre-1.0 compatibility is determined by the first non-zero component: 0.1 readers MUST accept any 0.1.x value and reject other minor or major versions.",
+      "examples": [
+        "0.1.0"
+      ]
+    },
+    "sceneType": {
+      "type": "string",
+      "enum": [
+        "golden",
+        "candidate",
+        "failure"
+      ],
+      "description": "Role of this PNG scene: an approved baseline ('golden'), a newly captured test screenshot ('candidate'), or a failure/diff composite ('failure')."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Short human-readable title for this scene."
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable description of this scene."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the artifact was created, in RFC 3339 / ISO 8601 format."
+    },
+    "generator": {
+      "$ref": "#/$defs/Generator",
+      "description": "Tool and UI framework that produced this PNG and its OpenGolden metadata."
+    },
+    "testCase": {
+      "$ref": "#/$defs/TestCase",
+      "description": "Originating test case identity (file, suite, name) that produced this scene."
+    },
+    "environment": {
+      "$ref": "#/$defs/Environment",
+      "description": "Default host and simulated rendering environment for the scene. Individual ImageEntry objects may override specific fields."
+    },
+    "goldens": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ImageEntry",
+        "required": [
+          "id"
+        ]
+      },
+      "description": "Golden images contained in a 'golden' scene. Omitting 'goldens' (or providing 1 entry without 'bounds') represents a full-canvas single-shot golden. When 2 or more entries are present, every entry MUST have a unique 'id' and MUST specify 'bounds'."
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ImageEntry",
+        "required": [
+          "id"
+        ]
+      },
+      "description": "Candidate images contained in a 'candidate' scene. Omitting 'candidates' (or providing 1 entry without 'bounds') represents a full-canvas single-shot candidate. When 2 or more entries are present, every entry MUST have a unique 'id' and MUST specify 'bounds'."
+    },
+    "passes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ImageEntry",
+        "required": [
+          "id"
+        ]
+      },
+      "description": "Passing items recorded in a 'failure' scene. 'bounds' is optional (present if painted on the failure PNG, omitted if not painted). IDs MUST be unique across 'passes' and 'failures'."
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FailureEntry"
+      },
+      "description": "Failing items recorded in a 'failure' scene, each carrying mismatch metrics and ImageEntry sub-images (golden, candidate, diffAbsolute, diffRelative). IDs MUST be unique across 'passes' and 'failures'."
+    },
+    "extensions": {
+      "$ref": "#/$defs/Extensions",
+      "description": "Custom tool-specific or official extension metadata keyed by namespaced identifiers."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "sceneType": {
+            "const": "golden"
+          }
+        },
+        "required": [
+          "sceneType"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            { "required": ["candidates"] },
+            { "required": ["passes"] },
+            { "required": ["failures"] }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "sceneType": {
+            "const": "candidate"
+          }
+        },
+        "required": [
+          "sceneType"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            { "required": ["goldens"] },
+            { "required": ["passes"] },
+            { "required": ["failures"] }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "sceneType": {
+            "const": "failure"
+          }
+        },
+        "required": [
+          "sceneType"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            { "required": ["goldens"] },
+            { "required": ["candidates"] }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "goldens"
+        ],
+        "properties": {
+          "goldens": {
+            "minItems": 2
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "goldens": {
+            "items": {
+              "required": [
+                "bounds"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "candidates"
+        ],
+        "properties": {
+          "candidates": {
+            "minItems": 2
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "required": [
+                "bounds"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "PixelRect": {
+      "type": "object",
+      "description": "Axis-aligned rectangle in physical PNG canvas pixels with top-left origin (0, 0).",
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Left edge offset in physical pixels (0-indexed)."
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Top edge offset in physical pixels (0-indexed)."
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Width in physical pixels."
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Height in physical pixels."
+        }
+      }
+    },
+    "PixelSize": {
+      "type": "object",
+      "description": "Dimensions in physical PNG pixels.",
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "Extensions": {
+      "type": "object",
+      "description": "Map of namespaced extension keys (reverse-DNS recommended, e.g. 'org.opengolden.*', 'dev.flutter.flutter_test_goldens') to arbitrary JSON values.",
+      "propertyNames": {
+        "minLength": 1
+      },
+      "additionalProperties": true
+    },
+    "Generator": {
+      "type": "object",
+      "description": "Information about the software tool and UI framework that generated this scene.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the snapshot/golden testing library or CLI.",
+          "examples": [
+            "flutter_test_goldens",
+            "playwright",
+            "paparazzi",
+            "swift-snapshot-testing"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Version string of the generator tool."
+        },
+        "framework": {
+          "type": "string",
+          "minLength": 1,
+          "description": "UI framework or runtime used to render the target.",
+          "examples": [
+            "flutter",
+            "swiftui",
+            "uikit",
+            "jetpack-compose",
+            "web",
+            "react-native"
+          ]
+        },
+        "frameworkVersion": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Version string of the UI framework or runtime."
+        }
+      }
+    },
+    "TestCase": {
+      "type": "object",
+      "description": "Originating test case identity (file, suite, and name) that produced this scene.",
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Repository-relative path to the test file (forward slashes recommended)."
+        },
+        "suite": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Enclosing test group, class, or describe block name."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the test case that produced this scene."
+        }
+      }
+    },
+    "Environment": {
+      "type": "object",
+      "description": "Host and simulated rendering conditions under which an image was captured.",
+      "properties": {
+        "hostOs": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Operating system executing the test suite (distinct from simulatedPlatform).",
+          "examples": [
+            "macos",
+            "linux",
+            "windows"
+          ]
+        },
+        "simulatedPlatform": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Simulated or target UI platform rendered in the screenshot.",
+          "examples": [
+            "ios",
+            "android",
+            "macos",
+            "windows",
+            "linux",
+            "web",
+            "fuchsia"
+          ]
+        },
+        "device": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Device or form-factor profile name.",
+          "examples": [
+            "iPhone 16 Pro",
+            "Pixel 9",
+            "Desktop 1440p"
+          ]
+        },
+        "devicePixelRatio": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Physical-to-logical pixel scale factor (e.g., 1.0, 2.0, 3.0)."
+        },
+        "colorScheme": {
+          "type": "string",
+          "minLength": 1,
+          "description": "UI brightness or contrast theme.",
+          "examples": [
+            "light",
+            "dark",
+            "high-contrast"
+          ]
+        },
+        "locale": {
+          "type": "string",
+          "minLength": 1,
+          "description": "BCP 47 language/locale tag (e.g., 'en-US', 'ar-SA', 'ja-JP')."
+        },
+        "textDirection": {
+          "type": "string",
+          "enum": [
+            "ltr",
+            "rtl"
+          ],
+          "description": "Reading and layout direction."
+        },
+        "textScaleFactor": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Accessibility text scaling multiplier (1.0 = default)."
+        }
+      }
+    },
+    "ImageEntry": {
+      "type": "object",
+      "description": "Metadata and PNG canvas bounds describing a single image within a scene (used in goldens, candidates, passes, and failure sub-images).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable identifier uniquely naming this image within a scene list. Required on entries in 'goldens', 'candidates', and 'passes'; optional on failure sub-images."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional short human-readable title."
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional human-readable description of this image or state."
+        },
+        "bounds": {
+          "$ref": "#/$defs/PixelRect",
+          "description": "Bounding box of this image within the PNG canvas in physical pixels. Required on every entry when 'goldens' or 'candidates' contains 2 or more entries; optional for single-shot scenes (defaults to full PNG canvas) and for non-painted entries."
+        },
+        "environment": {
+          "$ref": "#/$defs/Environment",
+          "description": "Per-image environment overrides shallow-merged on top of the root 'environment'."
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Custom namespaced extension metadata specific to this image."
+        }
+      }
+    },
+    "FailureReason": {
+      "type": "string",
+      "enum": [
+        "pixel_mismatch",
+        "size_mismatch",
+        "missing_golden",
+        "missing_candidate",
+        "extra_candidate",
+        "other"
+      ],
+      "description": "Categorized cause of a golden test failure."
+    },
+    "FailureEntry": {
+      "type": "object",
+      "description": "A single failed golden comparison within a 'failure' scene, combining mismatch metrics with ImageEntry descriptors for each comparison image.",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable identifier matching the golden's 'id', unique across 'passes' and 'failures'."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional short human-readable title."
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional human-readable description of this image or state."
+        },
+        "reason": {
+          "$ref": "#/$defs/FailureReason"
+        },
+        "diffPixels": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Count of pixels that differed between golden and candidate."
+        },
+        "totalPixels": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Total number of pixels evaluated in the comparison."
+        },
+        "diffRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Fraction of differing pixels in [0.0, 1.0] (e.g., 0.01 = 1%)."
+        },
+        "tolerance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Configured mismatch tolerance threshold as a fraction in [0.0, 1.0]."
+        },
+        "expectedSize": {
+          "$ref": "#/$defs/PixelSize",
+          "description": "Expected (golden) pixel dimensions."
+        },
+        "actualSize": {
+          "$ref": "#/$defs/PixelSize",
+          "description": "Actual (candidate) pixel dimensions."
+        },
+        "message": {
+          "type": "string",
+          "description": "Human-readable diagnostic message describing the mismatch."
+        },
+        "golden": {
+          "$ref": "#/$defs/ImageEntry",
+          "description": "Expected golden image bounds and environment."
+        },
+        "candidate": {
+          "$ref": "#/$defs/ImageEntry",
+          "description": "Actual candidate image bounds and environment."
+        },
+        "diffAbsolute": {
+          "$ref": "#/$defs/ImageEntry",
+          "description": "Absolute/binary pixel diff image."
+        },
+        "diffRelative": {
+          "$ref": "#/$defs/ImageEntry",
+          "description": "Relative/heatmap severity diff image."
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Custom namespaced extension metadata specific to this failure."
+        }
+      }
+    }
+  }
+}
