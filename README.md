@@ -1,7 +1,7 @@
 <div align="center">
   <h1>OpenGolden</h1>
 
-  <p>An open PNG metadata protocol that turns golden test screenshots into self-contained, cross-platform artifacts—no sidecar files required.</p>
+  <p>Open standard for golden screenshot structure and comparison</p>
 
   <p>
     <a href="https://github.com/matthew-carroll/open_golden/actions/workflows/ci.yml"><img src="https://github.com/matthew-carroll/open_golden/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
