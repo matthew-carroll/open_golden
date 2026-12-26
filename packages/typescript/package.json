@@ -8,7 +8,7 @@
   "homepage": "https://opengolden.org",
   "repository": {
     "type": "git",
-    "url": "https://github.com/matthew-carroll/open_golden.git",
+    "url": "git+https://github.com/matthew-carroll/open_golden.git",
     "directory": "packages/typescript"
   },
   "bugs": {
