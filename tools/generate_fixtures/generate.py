@@ -538,7 +538,7 @@ def generate() -> dict[str, Any]:
                         compress=False,
                         pretty=True,
                         language_tag=b"en-US",
-                        translated_keyword="ゴールデン".encode("utf-8"),
+                        translated_keyword="ゴールデン".encode(),
                     ),
                 ],
                 after_idat=build_other_ancillary_chunks()[4:],

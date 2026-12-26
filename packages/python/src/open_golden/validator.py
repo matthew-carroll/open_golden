@@ -404,8 +404,7 @@ def _validate_pixel_size(size: PixelSize, label: str) -> None:
         raise ValidationError(f"{label} dimensions must be integers.")
     if size.width < 1 or size.height < 1:
         raise ValidationError(
-            f"{label} has invalid dimensions: {size} "
-            "(require width >= 1, height >= 1)."
+            f"{label} has invalid dimensions: {size} (require width >= 1, height >= 1)."
         )
 
 
