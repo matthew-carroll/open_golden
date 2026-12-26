@@ -4,9 +4,19 @@
   <p>An open PNG metadata protocol that turns golden test screenshots into self-contained, cross-platform artifacts—no sidecar files required.</p>
 
   <p>
-    <a href="https://github.com/matthew-carroll/open_golden/actions/workflows/ci.yml"><img src="https://github.com/matthew-carroll/open_golden/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+    <a href="https://github.com/matthew-carroll/open_golden/actions/workflows/ci.yml"><img src="https://github.com/matthew-carroll/open_golden/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
     <a href="https://github.com/matthew-carroll/open_golden/releases"><img src="https://img.shields.io/github/v/release/matthew-carroll/open_golden" alt="Release"></a>
     <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue" alt="License: MIT OR Apache-2.0"></a>
+  </p>
+
+  <p>
+    <a href="https://pub.dev/packages/open_golden"><img src="https://img.shields.io/pub/v/open_golden?label=pub.dev" alt="pub.dev"></a>
+    <a href="https://www.npmjs.com/package/open-golden"><img src="https://img.shields.io/npm/v/open-golden?label=npm" alt="npm"></a>
+    <a href="https://pypi.org/project/open-golden/"><img src="https://img.shields.io/pypi/v/open-golden?label=PyPI" alt="PyPI"></a>
+    <a href="https://crates.io/crates/open-golden"><img src="https://img.shields.io/crates/v/open-golden?label=crates.io" alt="crates.io"></a>
+    <a href="https://github.com/matthew-carroll/open_golden/releases"><img src="https://img.shields.io/github/v/tag/matthew-carroll/open_golden?label=SwiftPM" alt="SwiftPM"></a>
+    <a href="https://central.sonatype.com/artifact/org.opengolden/open-golden"><img src="https://img.shields.io/maven-central/v/org.opengolden/open-golden?label=Maven%20Central" alt="Maven Central"></a>
+    <a href="https://www.nuget.org/packages/OpenGolden"><img src="https://img.shields.io/nuget/v/OpenGolden?label=NuGet" alt="NuGet"></a>
   </p>
 
   <p>
