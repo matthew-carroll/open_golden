@@ -5,7 +5,6 @@
 
   <p>
     <a href="https://github.com/matthew-carroll/open_golden/actions/workflows/ci.yml"><img src="https://github.com/matthew-carroll/open_golden/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-    <a href="https://github.com/matthew-carroll/open_golden/releases"><img src="https://img.shields.io/github/v/release/matthew-carroll/open_golden" alt="Release"></a>
     <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue" alt="License: MIT OR Apache-2.0"></a>
   </p>
 
@@ -35,14 +34,14 @@ Of course, the same safety net is useful for human programmers, too. But in the 
 ## Why OpenGolden?
 Every framework and platform has its golden/screenshot test tools. But they have their problems:
 
- * Different for every platform, in a world where we're using AI to delivery on every platform.
+ * Different for every platform, in a world where we're using AI to deliver on every platform.
  * One golden image per file, which turns into hundreds of files, and makes an absolute mess for the developers who review those goldens.
- * Poor tooling for investigating golden test failures, leaving it up to developers to painstakingly inspect tiny pixel differences across dozens of golden failures.
+ * Poor tooling for investigating golden test failures, leaving it up to developers to painstakingly inspect tiny pixel differences across dozens of golden files.
  
  **OpenGolden** delivers a foundation to solve these problems, in the form of a free and open protocol:
  
   * A cross-platform protocol for describing what's in a golden scene, and when/where/how it was generated.
-  * Publicly available packages to read/write the OpenGolden protocol: Swift, Kotlin, Typescript, Python, Flutter/Dart, and .NET/C#.
+  * Publicly available packages to read/write the OpenGolden protocol: Swift, Kotlin, Typescript, Rust, Flutter/Dart, Python, and .NET/C#.
   * Supports any number of golden images within a single PNG file.
   * The protocol sits in PNG metadata, so you don't have to maintain any new/separate configuration files. It just works.
 
