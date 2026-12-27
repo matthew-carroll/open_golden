@@ -1,0 +1,86 @@
+name: Website
+
+on:
+  pull_request:
+    paths:
+      - "website/**"
+      - ".github/workflows/website.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}', github.workflow, github.event.pull_request.number) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build Website
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Dart
+        uses: dart-lang/setup-dart@v1
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Static analysis
+        run: dart analyze --fatal-infos
+
+      - name: Install Jaspr CLI
+        shell: bash
+        run: |
+          dart pub global activate jaspr_cli 0.24.0-beta.3
+          echo "${PUB_CACHE:-${HOME}/.pub-cache}/bin" >> "$GITHUB_PATH"
+
+      - name: Build static site
+        run: jaspr build --sitemap-domain opengolden.org
+
+      - name: Verify generated site output
+        shell: bash
+        run: |
+          for file in \
+            build/jaspr/index.html \
+            build/jaspr/get-started/index.html \
+            build/jaspr/docs/index.html \
+            build/jaspr/styles.css \
+            build/jaspr/main.client.dart.js \
+            build/jaspr/sitemap.xml; do
+            if [ ! -s "$file" ]; then
+              echo "Missing or empty build artifact: $file"
+              exit 1
+            fi
+          done
+          echo "Verified static site output in website/build/jaspr/"
+
+      - name: Upload GitHub Pages artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/build/jaspr
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
