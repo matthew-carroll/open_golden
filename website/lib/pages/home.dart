@@ -5,6 +5,7 @@ import '../components/combine_scene_section.dart';
 import '../components/ecosystems_section.dart';
 import '../components/hero_section.dart';
 import '../components/invisible_elements_section.dart';
+import '../components/page_meta.dart';
 import '../components/track_renderers_section.dart';
 
 class Home extends StatelessComponent {
@@ -12,12 +13,21 @@ class Home extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
-    return main_([
-      const HeroSection(),
-      const CombineSceneSection(),
-      const TrackRenderersSection(),
-      const InvisibleElementsSection(),
-      const EcosystemsSection(),
+    return Component.fragment([
+      const PageMeta(
+        path: '/',
+        title: 'OpenGolden — An open standard for golden test screenshots',
+        description: 'Multi-image scenes, renderer data, and custom bounds—embedded inside standard PNGs.',
+        imagePath: '/images/og/home.jpg',
+        imageAlt: 'OpenGolden — An open standard for golden test screenshots. Multi-image scenes, renderer data, and custom bounds embedded inside standard PNGs.',
+      ),
+      main_([
+        const HeroSection(),
+        const CombineSceneSection(),
+        const TrackRenderersSection(),
+        const InvisibleElementsSection(),
+        const EcosystemsSection(),
+      ]),
     ]);
   }
 }

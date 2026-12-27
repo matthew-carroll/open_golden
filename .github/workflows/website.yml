@@ -61,7 +61,10 @@ jobs:
             build/jaspr/docs/index.html \
             build/jaspr/styles.css \
             build/jaspr/main.client.dart.js \
-            build/jaspr/sitemap.xml; do
+            build/jaspr/sitemap.xml \
+            build/jaspr/images/og/home.jpg \
+            build/jaspr/images/og/get-started.jpg \
+            build/jaspr/images/og/docs.jpg; do
             if [ ! -s "$file" ]; then
               echo "Missing or empty build artifact: $file"
               exit 1
