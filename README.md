@@ -1,7 +1,7 @@
 <div align="center">
   <h1>OpenGolden</h1>
 
-  <p>Open standard for golden screenshot structure and comparison</p>
+  <p>Open standard for golden test screenshots</p>
 
   <p>
     <a href="https://github.com/matthew-carroll/open_golden/actions/workflows/ci.yml"><img src="https://github.com/matthew-carroll/open_golden/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
@@ -21,27 +21,38 @@
 
   <p>
     <a href="spec/SPEC.md">Specification</a> ·
-    <a href="spec/schema/v0.1/opengolden.schema.json">JSON Schema</a> ·
-    <a href="conformance/README.md">Conformance Suite</a> ·
     <a href="https://github.com/matthew-carroll/open_golden/releases">Releases</a>
   </p>
 </div>
 
-## Why OpenGolden?
+## Why Golden Tests?
+In the AI agentic world, golden tests are more valuable than ever.
 
-Golden and snapshot tests save screenshots as plain PNGs—great for human eyes, but opaque to tools. Often, the best way for humans to review a UI is a **golden scene gallery**: multiple related states—such as light mode, dark mode, error states, or different platforms—saved together inside a single PNG:
+Golden tests take screenshots of your app to make sure that AI agents don't accidentally remove the password field from your login screen, or disable dark mode, or replace all of your English labels with French words.
+
+Of course, the same safety net is useful for human programmers, too. But in the age of AI, this safety net is mandatory.
+
+## Why OpenGolden?
+Every framework and platform has its golden/screenshot test tools. But they have their problems:
+
+ * Different for every platform, in a world where we're using AI to delivery on every platform.
+ * One golden image per file, which turns into hundreds of files, and makes an absolute mess for the developers who review those goldens.
+ * Poor tooling for investigating golden test failures, leaving it up to developers to painstakingly inspect tiny pixel differences across dozens of golden failures.
+ 
+ **OpenGolden** delivers a foundation to solve these problems, in the form of a free and open protocol:
+ 
+  * A cross-platform protocol for describing what's in a golden scene, and when/where/how it was generated.
+  * Publicly available packages to read/write the OpenGolden protocol: Swift, Kotlin, Typescript, Python, Flutter/Dart, and .NET/C#.
+  * Supports any number of golden images within a single PNG file.
+  * The protocol sits in PNG metadata, so you don't have to maintain any new/separate configuration files. It just works.
 
 <p align="center">
   <img src="assets/golden-scene-gallery.png" alt="Example golden scene gallery containing three login screen states inside a single PNG" width="100%">
 </p>
 
 <p align="center">
-  <em>Three golden screenshots saved in one PNG—and this image itself is a real OpenGolden PNG carrying the metadata shown below.</em>
+  <em>Three golden screenshots saved in one PNG—each screenshot is listed in the PNG metadata.</em>
 </p>
-
-To a human reviewer, that single image is immediately clear. To a test runner, CI bot, or visual diff dashboard, however, a bare PNG is just a flat grid of pixels: it cannot say where each individual golden begins and ends, what platform or color scheme produced it, or how to locate the expected, actual, and diff regions of a failure image. Today, every test framework works around this with ad-hoc filename rules, folder layouts, or fragile sidecar JSON files—locking teams into framework-specific tooling and breaking the moment a PNG is moved or attached to a pull request.
-
-**OpenGolden** solves this by embedding a shared, open metadata standard directly inside the PNG itself. Whether a PNG holds a single screenshot, a multi-golden gallery, or a failure comparison, it becomes a self-contained artifact that any test runner, CLI, or review tool can inspect and compare—across languages and UI frameworks—without sidecar files.
 
 ## How It Works
 
@@ -77,12 +88,14 @@ OpenGolden stores a compact, versioned JSON document inside a standard PNG text 
 }
 ```
 
-Candidate and failure scenes follow the same structure, capturing passing and failing states, diff metrics, sub-image bounds (golden, candidate, absolute diff, relative diff), and namespaced custom `extensions`.
+Because OpenGolden images can contain multiple golden screenshots, each PNG image is called a "golden scene". It's no longer just a "golden image". Golden scenes include IDs and bounding boxes for every individual golden screenshot. Each golden screenshot also includes the platform that painted it (which is critical for evaluating the cause of failures).
+
+When a test fails, it produces a "failure scene", which includes the original golden screenshots, the failing candidate, and pixel diffs between the two. Failure scene metadata includes various additional data points to help identify the significance of each failure.
 
 ## Designed to Stay Minimal
 
-- **Lossless by design** — Official libraries read, write, strip, and validate `"opengolden"` chunks directly on PNG framing without decoding or re-encoding `IDAT` pixel data.
-- **Clear scope boundary** — OpenGolden defines the metadata schema, wire format, and validation rules. Image rendering, cropping, and pixel-diff algorithms stay in the test frameworks and review tools built on top of it.
+- **Safe editing** — Official libraries read, write, strip, and validate `"opengolden"` chunks directly on PNG framing without decoding or re-encoding `IDAT` pixel data.
+- **No painting** — OpenGolden defines the metadata schema, wire format, and validation rules. Image rendering, cropping, and pixel-diff algorithms stay in the test frameworks and review tools built on top of it.
 - **Pure-native across seven ecosystems** — Every official package uses its language standard library only (zero runtime dependencies, no C/FFI bindings) and passes the same [shared binary conformance suite](conformance/README.md).
 
 ## Official Packages
