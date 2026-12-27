@@ -29,23 +29,19 @@
 
 ## Why OpenGolden?
 
-Golden and snapshot tests save screenshots as plain PNGs—great for human eyes, but opaque to tools. A bare PNG cannot tell a test runner, CI bot, or visual review dashboard what platform, device, or theme produced it, where individual screens sit inside a multi-state gallery, or how to locate the expected, actual, and diff regions of a failure image.
-
-Today, every test framework works around this with its own filename conventions, folder layouts, or fragile sidecar JSON files. Those conventions lock teams into framework-specific tooling and fall apart the moment a screenshot is moved or attached to a pull request.
-
-**OpenGolden** defines a shared, open metadata standard carried inside the PNG itself. Every golden screenshot, multi-image gallery, and failure report becomes a single self-contained image that any test runner, CLI, or review tool can inspect—across languages and UI frameworks—without sidecar files.
-
-## Multiple Goldens in a Single PNG
-
-Instead of scattering dozens of separate PNG files for every theme, device, and UI state, OpenGolden makes it possible to save **multiple golden images inside a single PNG gallery**. Humans can review related states side by side in one file, while tools read each golden's exact pixel bounds and environment to crop, compare, and report failures individually:
+Golden and snapshot tests save screenshots as plain PNGs—great for human eyes, but opaque to tools. Often, the best way for humans to review a UI is a **golden scene gallery**: multiple related states—such as light mode, dark mode, error states, or different platforms—saved together inside a single PNG:
 
 <p align="center">
-  <img src="assets/golden-scene-gallery.png" alt="Example OpenGolden golden scene gallery showing three login screen states (ios_light_default, ios_dark_default, android_light_error) inside a single 1200x640 PNG" width="100%">
+  <img src="assets/golden-scene-gallery.png" alt="Example golden scene gallery containing three login screen states inside a single PNG" width="100%">
 </p>
 
 <p align="center">
-  <em>This gallery image is a real OpenGolden PNG—downloading it and reading it with any official package returns the metadata below.</em>
+  <em>Three golden screenshots saved in one PNG—and this image itself is a real OpenGolden PNG carrying the metadata shown below.</em>
 </p>
+
+To a human reviewer, that single image is immediately clear. To a test runner, CI bot, or visual diff dashboard, however, a bare PNG is just a flat grid of pixels: it cannot say where each individual golden begins and ends, what platform or color scheme produced it, or how to locate the expected, actual, and diff regions of a failure image. Today, every test framework works around this with ad-hoc filename rules, folder layouts, or fragile sidecar JSON files—locking teams into framework-specific tooling and breaking the moment a PNG is moved or attached to a pull request.
+
+**OpenGolden** solves this by embedding a shared, open metadata standard directly inside the PNG itself. Whether a PNG holds a single screenshot, a multi-golden gallery, or a failure comparison, it becomes a self-contained artifact that any test runner, CLI, or review tool can inspect and compare—across languages and UI frameworks—without sidecar files.
 
 ## How It Works
 
@@ -64,17 +60,17 @@ OpenGolden stores a compact, versioned JSON document inside a standard PNG text 
   "goldens": [
     {
       "id": "ios_light_default",
-      "bounds": { "x": 48, "y": 104, "width": 340, "height": 472 },
+      "bounds": { "x": 48, "y": 104, "width": 340, "height": 484 },
       "environment": { "simulatedPlatform": "ios", "colorScheme": "light" }
     },
     {
       "id": "ios_dark_default",
-      "bounds": { "x": 430, "y": 104, "width": 340, "height": 472 },
+      "bounds": { "x": 430, "y": 104, "width": 340, "height": 484 },
       "environment": { "simulatedPlatform": "ios", "colorScheme": "dark" }
     },
     {
       "id": "android_light_error",
-      "bounds": { "x": 812, "y": 104, "width": 340, "height": 472 },
+      "bounds": { "x": 812, "y": 104, "width": 340, "height": 484 },
       "environment": { "simulatedPlatform": "android", "colorScheme": "light" }
     }
   ]
