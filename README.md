@@ -33,7 +33,19 @@ Golden and snapshot tests save screenshots as plain PNGs—great for human eyes,
 
 Today, every test framework works around this with its own filename conventions, folder layouts, or fragile sidecar JSON files. Those conventions lock teams into framework-specific tooling and fall apart the moment a screenshot is moved or attached to a pull request.
 
-**OpenGolden** defines a shared, open metadata standard carried inside the PNG itself. Every golden screenshot, multi-state gallery, and failure report becomes a single self-contained image that any test runner, CLI, or review tool can inspect—across languages and UI frameworks—without sidecar files.
+**OpenGolden** defines a shared, open metadata standard carried inside the PNG itself. Every golden screenshot, multi-image gallery, and failure report becomes a single self-contained image that any test runner, CLI, or review tool can inspect—across languages and UI frameworks—without sidecar files.
+
+## Multiple Goldens in a Single PNG
+
+Instead of scattering dozens of separate PNG files for every theme, device, and UI state, OpenGolden makes it possible to save **multiple golden images inside a single PNG gallery**. Humans can review related states side by side in one file, while tools read each golden's exact pixel bounds and environment to crop, compare, and report failures individually:
+
+<p align="center">
+  <img src="assets/golden-scene-gallery.png" alt="Example OpenGolden golden scene gallery showing three login screen states (ios_light_default, ios_dark_default, android_light_error) inside a single 1200x640 PNG" width="100%">
+</p>
+
+<p align="center">
+  <em>This gallery image is a real OpenGolden PNG—downloading it and reading it with any official package returns the metadata below.</em>
+</p>
 
 ## How It Works
 
@@ -51,14 +63,19 @@ OpenGolden stores a compact, versioned JSON document inside a standard PNG text 
   },
   "goldens": [
     {
-      "id": "ios_light",
-      "bounds": { "x": 24, "y": 24, "width": 390, "height": 844 },
+      "id": "ios_light_default",
+      "bounds": { "x": 48, "y": 104, "width": 340, "height": 472 },
       "environment": { "simulatedPlatform": "ios", "colorScheme": "light" }
     },
     {
-      "id": "android_dark",
-      "bounds": { "x": 438, "y": 24, "width": 412, "height": 915 },
-      "environment": { "simulatedPlatform": "android", "colorScheme": "dark" }
+      "id": "ios_dark_default",
+      "bounds": { "x": 430, "y": 104, "width": 340, "height": 472 },
+      "environment": { "simulatedPlatform": "ios", "colorScheme": "dark" }
+    },
+    {
+      "id": "android_light_error",
+      "bounds": { "x": 812, "y": 104, "width": 340, "height": 472 },
+      "environment": { "simulatedPlatform": "android", "colorScheme": "light" }
     }
   ]
 }
