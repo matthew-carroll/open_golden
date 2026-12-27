@@ -27,9 +27,17 @@
   </p>
 </div>
 
-## Inside an OpenGolden PNG
+## Why OpenGolden?
 
-OpenGolden embeds structured, versioned JSON inside a standard PNG `iTXt` chunk (`"opengolden"`)—so test runners, CLIs, and visual review tools can inspect any golden or failure image without tracking companion files:
+Golden and snapshot tests save screenshots as plain PNGs—great for human eyes, but opaque to tools. A bare PNG cannot tell a test runner, CI bot, or visual review dashboard what platform, device, or theme produced it, where individual screens sit inside a multi-state gallery, or how to locate the expected, actual, and diff regions of a failure image.
+
+Today, every test framework works around this with its own filename conventions, folder layouts, or fragile sidecar JSON files. Those conventions lock teams into framework-specific tooling and fall apart the moment a screenshot is moved or attached to a pull request.
+
+**OpenGolden** defines a shared, open metadata standard carried inside the PNG itself. Every golden screenshot, multi-state gallery, and failure report becomes a single self-contained image that any test runner, CLI, or review tool can inspect—across languages and UI frameworks—without sidecar files.
+
+## How It Works
+
+OpenGolden stores a compact, versioned JSON document inside a standard PNG text chunk (`iTXt`, keyword `"opengolden"`), leaving image pixels untouched. Any valid PNG without that chunk is still treated cleanly as a plain PNG:
 
 ```json
 {
@@ -56,14 +64,13 @@ OpenGolden embeds structured, versioned JSON inside a standard PNG `iTXt` chunk 
 }
 ```
 
-Any valid PNG without an `"opengolden"` chunk is treated cleanly as a plain PNG, and every official writer preserves `IDAT` pixels and all other chunks byte-for-byte.
+Candidate and failure scenes follow the same structure, capturing passing and failing states, diff metrics, sub-image bounds (golden, candidate, absolute diff, relative diff), and namespaced custom `extensions`.
 
-## Built to Stay Minimal
+## Designed to Stay Minimal
 
-- **Self-contained scenes** — Supports single-shot goldens, multi-image galleries, failure reports (`passes` + `failures` with diff bounds), rendering environments, and namespaced `extensions` inside the PNG itself.
-- **Lossless chunk operations** — Reads, writes, strips, and validates `"opengolden"` chunks directly from PNG framing without decoding or re-encoding `IDAT` image data.
-- **Strict scope boundary** — OpenGolden owns the wire format, schema, and validation. Pixel decoding, rendering, cropping, and visual diff algorithms belong to test frameworks and review tools built on top of it.
-- **Pure-native & conformance-tested** — Every official library uses its language standard library only (zero runtime dependencies, no C/FFI bindings) and passes the same [shared binary conformance suite](conformance/README.md).
+- **Lossless by design** — Official libraries read, write, strip, and validate `"opengolden"` chunks directly on PNG framing without decoding or re-encoding `IDAT` pixel data.
+- **Clear scope boundary** — OpenGolden defines the metadata schema, wire format, and validation rules. Image rendering, cropping, and pixel-diff algorithms stay in the test frameworks and review tools built on top of it.
+- **Pure-native across seven ecosystems** — Every official package uses its language standard library only (zero runtime dependencies, no C/FFI bindings) and passes the same [shared binary conformance suite](conformance/README.md).
 
 ## Official Packages
 
